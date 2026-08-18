@@ -1,0 +1,94 @@
+/* Project Recommendations CSS - modern, vibrant design */
+
+/* Layout grid */
+.project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+/* Card styling with glassmorphism effect */
+.project-card {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #1c2534;
+}
+.project-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.15);
+}
+
+.project-title {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.3rem;
+    color: #1d5fa8; /* primary hue */
+}
+.project-title a {
+    text-decoration: none;
+    color: inherit;
+}
+.project-title a:hover {
+    text-decoration: underline;
+}
+
+.short-desc {
+    font-size: 0.95rem;
+    margin-bottom: 0.75rem;
+    color: #475569;
+}
+
+.relevance, .difficulty, .duration, .explanation {
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    color: #334155;
+}
+
+.skills {
+    margin-top: 0.75rem;
+}
+.skill-badge {
+    display: inline-block;
+    background: #e0f2fe; /* light blue */
+    color: #1d4ed8;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    margin: 0 0.4rem 0.4rem 0;
+}
+
+.back-link {
+    margin-top: 2rem;
+    font-size: 1rem;
+}
+.back-link a {
+    color: #475569;
+    text-decoration: none;
+}
+.back-link a:hover {
+    text-decoration: underline;
+    color: #1d5fa8;
+}
+
+/* Header section */
+.header-section {
+    text-align: center;
+    padding: 2rem 0;
+    background: linear-gradient(135deg, #eff6ff, #e0e7ff);
+    border-radius: 12px;
+    margin-bottom: 2rem;
+}
+.header-section h1 {
+    margin: 0 0 0.5rem 0;
+    font-size: 2rem;
+    color: #1c2534;
+}
+.header-section .intro {
+    font-size: 1rem;
+    color: #475569;
+}

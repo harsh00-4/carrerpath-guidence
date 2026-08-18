@@ -1,0 +1,106 @@
+{% extends 'base_stitch.html' %}
+{% load static %}
+
+{% block title %}My Profile | CareerPath{% endblock %}
+{% block breadcrumb %}My Profile{% endblock %}
+{% block nav_profile %}active{% endblock %}
+
+{% block content %}
+<!-- Profile hero card -->
+<div class="cp-profile-card u-mb-24">
+  <div class="cp-profile-hero">
+    <div class="cp-profile-avatar">{{ profile.full_name|first|upper }}</div>
+    <div>
+      <div class="cp-profile-hero__name">{{ profile.full_name }}</div>
+      <div class="cp-profile-hero__email">{{ request.user.email }}</div>
+    </div>
+    <div class="cp-profile-hero__actions">
+      <a href="{% url 'profiles:edit' %}" class="cp-btn cp-btn--secondary cp-btn--sm">
+        ✏️ Edit Profile
+      </a>
+    </div>
+  </div>
+
+  <div class="cp-profile-body">
+
+    <!-- Profile completion -->
+    <div class="cp-card cp-card--flat u-mb-24" style="border-radius:var(--r-md);">
+      <div class="cp-progress">
+        <div class="cp-progress__header">
+          <span class="cp-progress__label">Profile Completion</span>
+          <span class="cp-progress__value">{{ completeness }}%</span>
+        </div>
+        <div class="cp-progress__track">
+          <div class="cp-progress__fill {% if completeness >= 80 %}cp-progress__fill--green{% elif completeness >= 40 %}{% else %}cp-progress__fill--amber{% endif %}"
+               style="width: {{ completeness }}%"></div>
+        </div>
+      </div>
+      <p class="u-text-sm u-text-muted" style="margin-top:8px;">Based on the nine profile fields shown below.</p>
+    </div>
+
+    <!-- Quick links -->
+    <div class="u-gap-row u-mb-24">
+      <a href="{% url 'analyzer:skill_analysis' %}" class="cp-btn cp-btn--primary cp-btn--sm">📊 Skill Analysis</a>
+      <a href="{% url 'analyzer:career_roadmap' %}" class="cp-btn cp-btn--secondary cp-btn--sm">🗺️ Career Roadmap</a>
+      <a href="{% url 'profiles:resume_detail' %}" class="cp-btn cp-btn--secondary cp-btn--sm">📄 Manage Resume</a>
+      <a href="{% url 'jobs:skill_list' %}" class="cp-btn cp-btn--secondary cp-btn--sm">⭐ My Skills</a>
+    </div>
+
+    <!-- Details grid -->
+    <div class="cp-profile-grid">
+      <div class="cp-profile-section">
+        <h2>Academic Details</h2>
+        <div class="cp-profile-dl">
+          <div class="cp-profile-dl__row">
+            <span class="cp-profile-dl__label">College</span>
+            <span class="cp-profile-dl__value">{{ profile.college|default:'Not provided' }}</span>
+          </div>
+          <div class="cp-profile-dl__row">
+            <span class="cp-profile-dl__label">Degree</span>
+            <span class="cp-profile-dl__value">{{ profile.degree|default:'Not provided' }}</span>
+          </div>
+          <div class="cp-profile-dl__row">
+            <span class="cp-profile-dl__label">Branch</span>
+            <span class="cp-profile-dl__value">{{ profile.branch|default:'Not provided' }}</span>
+          </div>
+          <div class="cp-profile-dl__row">
+            <span class="cp-profile-dl__label">Current Semester</span>
+            <span class="cp-profile-dl__value">{{ profile.current_semester|default:'Not provided' }}</span>
+          </div>
+          <div class="cp-profile-dl__row">
+            <span class="cp-profile-dl__label">Graduation Year</span>
+            <span class="cp-profile-dl__value">{{ profile.graduation_year|default:'Not provided' }}</span>
+          </div>
+          <div class="cp-profile-dl__row">
+            <span class="cp-profile-dl__label">CGPA</span>
+            <span class="cp-profile-dl__value">{{ profile.cgpa|default:'Not provided' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cp-profile-section">
+        <h2>Career Details</h2>
+        <div class="cp-profile-dl">
+          <div class="cp-profile-dl__row">
+            <span class="cp-profile-dl__label">Location</span>
+            <span class="cp-profile-dl__value">{{ profile.location|default:'Not provided' }}</span>
+          </div>
+          <div class="cp-profile-dl__row">
+            <span class="cp-profile-dl__label">Career Goal</span>
+            <span class="cp-profile-dl__value">{{ profile.career_goal|default:'Not provided' }}</span>
+          </div>
+          <div class="cp-profile-dl__row">
+            <span class="cp-profile-dl__label">Profile Created</span>
+            <span class="cp-profile-dl__value">{{ profile.created_at|date:'d M Y' }}</span>
+          </div>
+          <div class="cp-profile-dl__row">
+            <span class="cp-profile-dl__label">Last Updated</span>
+            <span class="cp-profile-dl__value">{{ profile.updated_at|date:'d M Y, H:i' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

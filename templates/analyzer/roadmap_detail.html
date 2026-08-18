@@ -1,0 +1,164 @@
+{% extends 'base_stitch.html' %}
+{% load static %}
+
+{% block title %}My Career Roadmap | CareerPath{% endblock %}
+{% block breadcrumb %}Career Roadmap{% endblock %}
+{% block nav_roadmap %}active{% endblock %}
+
+{% block content %}
+
+<div class="cp-page-header">
+  <p class="cp-page-header__eyebrow">Personalized Learning Timeline</p>
+  <h1>My Career Roadmap</h1>
+  <p>Your customized week-by-week path to readiness for <strong>{{ target_role.name }}</strong>.</p>
+</div>
+
+<!-- ── TOP INFO CARD ───────────────────────────────────────── -->
+<div class="cp-card u-mb-24">
+  <div class="u-flex-sb">
+    <div>
+      <p class="u-text-sm u-text-muted u-bold" style="text-transform:uppercase;letter-spacing:.05em;">Target Role</p>
+      <h2 style="font-size:1.3rem;font-weight:800;margin-top:4px;">{{ target_role.name }}</h2>
+    </div>
+    {% if roadmap %}
+    <form method="post" action="{% url 'analyzer:generate_career_roadmap' %}" style="margin:0">
+      {% csrf_token %}
+      <button type="submit" class="cp-btn cp-btn--secondary">🔁 Regenerate Roadmap</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if not roadmap %}
+
+<!-- ── NO ROADMAP STATE ────────────────────────────────────── -->
+<div class="cp-card" style="text-align:center;padding:48px 24px;">
+  <div class="cp-empty">
+    <div class="cp-empty__icon">🗺️</div>
+    <div class="cp-empty__title">No Roadmap Generated Yet</div>
+    <p class="cp-empty__desc">We will compile your active skill gaps, prerequisites, and priorities to generate a week-by-week personalized learning path.</p>
+    <form method="post" action="{% url 'analyzer:generate_career_roadmap' %}" style="margin:0;display:inline-block;">
+      {% csrf_token %}
+      <button type="submit" class="cp-btn cp-btn--primary cp-btn--lg">✨ Generate Learning Path</button>
+    </form>
+  </div>
+</div>
+
+{% else %}
+
+<!-- ── PROGRESS OVERVIEW ───────────────────────────────────── -->
+<div class="cp-card u-mb-24">
+  <div class="cp-progress">
+    <div class="cp-progress__header">
+      <div>
+        <span class="cp-progress__label">Roadmap Progress</span>
+        <span class="u-text-sm u-text-muted" style="margin-left:10px;">Duration: <strong>{{ roadmap.duration_weeks }} weeks</strong></span>
+      </div>
+      <span class="cp-progress__value">{{ analysis.roadmap_progress }}%</span>
+    </div>
+    <div class="cp-progress__track">
+      <div class="cp-progress__fill" style="width:{{ analysis.roadmap_progress }}%"></div>
+    </div>
+  </div>
+  <p class="u-text-sm u-text-muted u-italic" style="margin-top:10px;">Completing roadmap items updates your Platform Career Readiness Score.</p>
+</div>
+
+{% if not items %}
+
+<!-- ── ALL DONE STATE ────────────────────────────────────── -->
+<div class="cp-alert cp-alert--success" style="padding:24px;">
+  <span style="font-size:1.5rem;">🎉</span>
+  <div>
+    <strong style="font-size:1.05rem;">All Requirements Satisfied!</strong><br>
+    <span class="u-text-sm">No active skill gaps were identified for your selected role based on your current confirmed skills.</span>
+  </div>
+</div>
+
+{% else %}
+
+<!-- ── TIMELINE ────────────────────────────────────────────── -->
+<div class="cp-timeline">
+  {% for item in items %}
+  <div class="cp-timeline__item {% if item.completion_percentage == 100 %}cp-timeline__item--completed{% elif item.completion_percentage > 0 %}cp-timeline__item--in-progress{% endif %}">
+
+    <!-- Bullet -->
+    <div class="cp-timeline__bullet">
+      {% if item.completion_percentage == 100 %}✓{% else %}W{{ item.week_number }}{% endif %}
+    </div>
+
+    <!-- Card body -->
+    <div class="cp-timeline__body">
+      <div class="cp-timeline__card">
+
+        <!-- Card header -->
+        <div class="cp-timeline__card-head">
+          <div>
+            <div class="cp-timeline__week-label">Week {{ item.week_number }}</div>
+            <div class="cp-timeline__title">{{ item.title }}</div>
+            <div class="cp-timeline__skill-label">Focus Skill: <strong>{{ item.skill.name }}</strong></div>
+          </div>
+          <div>
+            <span class="cp-badge {% if item.completion_percentage == 100 %}cp-badge--green{% elif item.completion_percentage > 0 %}cp-badge--blue{% else %}cp-badge--gray{% endif %}">
+              {{ item.status_display }} — {{ item.completion_percentage }}%
+            </span>
+          </div>
+        </div>
+
+        <!-- Card body -->
+        <div class="cp-timeline__card-body">
+          <p class="cp-timeline__desc">{{ item.description }}</p>
+
+          <div class="cp-timeline__meta-grid">
+            <div class="cp-timeline__meta-box">
+              <div class="cp-timeline__meta-label">Learning Objective</div>
+              <div class="cp-timeline__meta-value">{{ item.objective }}</div>
+            </div>
+            <div class="cp-timeline__meta-box">
+              <div class="cp-timeline__meta-label">Practical Task</div>
+              <div class="cp-timeline__meta-value">{{ item.task }}</div>
+            </div>
+            <div class="cp-timeline__meta-box">
+              <div class="cp-timeline__meta-label">Expected Outcome</div>
+              <div class="cp-timeline__meta-value">{{ item.outcome }}</div>
+            </div>
+          </div>
+
+          <!-- Mini progress bar -->
+          <div class="cp-timeline__progress-mini">
+            <div class="cp-timeline__progress-mini-fill" style="width:{{ item.completion_percentage }}%"></div>
+          </div>
+        </div>
+
+        <!-- Card footer controls -->
+        <div class="cp-timeline__card-foot">
+          <form method="post" action="{% url 'analyzer:update_roadmap_item' item.id %}" class="cp-timeline__progress-form">
+            {% csrf_token %}
+            <label for="progress_{{ item.id }}">Set Progress (%)</label>
+            <input type="number" id="progress_{{ item.id }}" name="progress"
+                   min="0" max="100" value="{{ item.completion_percentage }}"
+                   class="cp-timeline__progress-input">
+            <button type="submit" class="cp-btn cp-btn--secondary cp-btn--sm">Update</button>
+          </form>
+
+          {% if item.status != 'completed' %}
+          <form method="post" action="{% url 'analyzer:update_roadmap_item' item.id %}" style="margin:0">
+            {% csrf_token %}
+            <input type="hidden" name="progress" value="100">
+            <button type="submit" class="cp-btn cp-btn--green cp-btn--sm">✅ Mark Completed</button>
+          </form>
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+  {% endfor %}
+</div>
+
+{% endif %}{# /if not items #}
+{% endif %}{# /if not roadmap #}
+
+<p style="margin-top:24px;"><a href="{% url 'analyzer:skill_analysis' %}" class="u-text-sm">← Back to Skill Analysis</a></p>
+
+{% endblock %}

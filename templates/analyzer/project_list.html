@@ -1,0 +1,80 @@
+{% extends 'base_stitch.html' %}
+{% load static %}
+
+{% block title %}Project Recommendations | CareerPath{% endblock %}
+{% block breadcrumb %}Project Recommendations{% endblock %}
+{% block nav_projects %}active{% endblock %}
+
+{% block content %}
+
+<div class="cp-page-header">
+  <p class="cp-page-header__eyebrow">Skill-Gap Targeted Projects</p>
+  <h1>Recommended Projects</h1>
+  {% if target_role %}
+  <p>Projects selected to close your most critical skill gaps for <strong>{{ target_role.name }}</strong>.</p>
+  {% else %}
+  <p>Select a target role and run skill analysis to receive personalised project recommendations.</p>
+  {% endif %}
+</div>
+
+{% if recommendations %}
+
+<div class="cp-project-grid">
+  {% for rec in recommendations %}
+  <div class="cp-project-card">
+
+    <div class="cp-project-card__header">
+      <div class="cp-project-card__title">
+        <a href="{% url 'analyzer:project_detail' slug=rec.project.slug %}">{{ rec.project.title }}</a>
+      </div>
+      <span class="cp-badge {% if rec.project.difficulty == 'beginner' %}cp-badge--green{% elif rec.project.difficulty == 'intermediate' %}cp-badge--blue{% else %}cp-badge--amber{% endif %}">
+        {{ rec.project.get_difficulty_display }}
+      </span>
+    </div>
+
+    <p class="cp-project-card__desc">{{ rec.project.short_description|truncatewords:30 }}</p>
+
+    <!-- Relevance score -->
+    <div class="cp-project-card__relevance">
+      <div>
+        <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--cp-text-muted);">Relevance Score</div>
+        <div class="cp-project-card__relevance-score">{{ rec.relevance_score }}</div>
+      </div>
+      <p class="cp-project-card__explanation" style="flex:1;margin:0;">{{ rec.explanation }}</p>
+    </div>
+
+    <!-- Skills covered -->
+    <div class="cp-skill-tags">
+      {% for skill in rec.project.skills.all %}
+      <span class="cp-skill-tag">{{ skill.name }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="cp-project-card__meta">
+      <span>⏱ {{ rec.project.estimated_duration_weeks }} weeks</span>
+    </div>
+
+    <a href="{% url 'analyzer:project_detail' slug=rec.project.slug %}" class="cp-btn cp-btn--primary cp-btn--sm">
+      View Details →
+    </a>
+
+  </div>
+  {% endfor %}
+</div>
+
+{% else %}
+
+<div class="cp-card" style="text-align:center;padding:48px 24px;">
+  <div class="cp-empty">
+    <div class="cp-empty__icon">🗂️</div>
+    <div class="cp-empty__title">No Recommendations Yet</div>
+    <p class="cp-empty__desc">Make sure you have selected a target role and run the skill analysis. Projects will appear here based on your skill gaps.</p>
+    <a href="{% url 'analyzer:skill_analysis' %}" class="cp-btn cp-btn--primary">Go to Skill Analysis</a>
+  </div>
+</div>
+
+{% endif %}
+
+<p style="margin-top:24px;"><a href="{% url 'analyzer:skill_analysis' %}" class="u-text-sm">← Back to Skill Analysis</a></p>
+
+{% endblock %}

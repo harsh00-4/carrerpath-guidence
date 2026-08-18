@@ -1,0 +1,82 @@
+{% extends 'base_stitch.html' %}
+{% load static %}
+
+{% block title %}Dashboard | CareerPath{% endblock %}
+{% block breadcrumb %}Home{% endblock %}
+{% block nav_home %}active{% endblock %}
+
+{% block content %}
+
+<div class="cp-page-header">
+  <p class="cp-page-header__eyebrow">Welcome back</p>
+  <h1>{{ request.user.student_profile.full_name|default:request.user.email }}</h1>
+  <p>Your career readiness platform. Let's keep making progress.</p>
+</div>
+
+<!-- Quick-action cards -->
+<div class="cp-stat-grid u-mb-24">
+
+  <a href="{% url 'profiles:detail' %}" style="text-decoration:none;">
+    <div class="cp-stat">
+      <div class="cp-stat__icon" style="background:#eef1fd;color:var(--cp-brand);">👤</div>
+      <div class="cp-stat__value" style="font-size:1.1rem;font-weight:700;">My Profile</div>
+      <div class="cp-stat__label">View & edit your details</div>
+    </div>
+  </a>
+
+  <a href="{% url 'jobs:skill_list' %}" style="text-decoration:none;">
+    <div class="cp-stat">
+      <div class="cp-stat__icon" style="background:var(--cp-green-light);color:var(--cp-green);">⭐</div>
+      <div class="cp-stat__value" style="font-size:1.1rem;font-weight:700;">My Skills</div>
+      <div class="cp-stat__label">Manage skill list</div>
+    </div>
+  </a>
+
+  <a href="{% url 'analyzer:skill_analysis' %}" style="text-decoration:none;">
+    <div class="cp-stat">
+      <div class="cp-stat__icon" style="background:var(--cp-amber-light);color:var(--cp-amber);">📊</div>
+      <div class="cp-stat__value" style="font-size:1.1rem;font-weight:700;">Skill Analysis</div>
+      <div class="cp-stat__label">See your readiness score</div>
+    </div>
+  </a>
+
+  <a href="{% url 'analyzer:career_roadmap' %}" style="text-decoration:none;">
+    <div class="cp-stat">
+      <div class="cp-stat__icon" style="background:#fef3f2;color:var(--cp-red);">🗺️</div>
+      <div class="cp-stat__value" style="font-size:1.1rem;font-weight:700;">Roadmap</div>
+      <div class="cp-stat__label">Your learning path</div>
+    </div>
+  </a>
+
+  <a href="{% url 'profiles:resume_detail' %}" style="text-decoration:none;">
+    <div class="cp-stat">
+      <div class="cp-stat__icon" style="background:#f3f4f6;color:var(--cp-text-muted);">📄</div>
+      <div class="cp-stat__value" style="font-size:1.1rem;font-weight:700;">Resume</div>
+      <div class="cp-stat__label">Upload & analyse</div>
+    </div>
+  </a>
+
+  <a href="{% url 'analyzer:project_recommendations' %}" style="text-decoration:none;">
+    <div class="cp-stat">
+      <div class="cp-stat__icon" style="background:#ede9fe;color:#7c3aed;">💡</div>
+      <div class="cp-stat__value" style="font-size:1.1rem;font-weight:700;">Projects</div>
+      <div class="cp-stat__label">Recommended projects</div>
+    </div>
+  </a>
+
+</div>
+
+<div class="cp-card" style="padding:28px;">
+  <div class="cp-section-head">
+    <h2 class="cp-section-head__title">🚀 Quick Start</h2>
+  </div>
+  <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;color:var(--cp-text-muted);font-size:.9rem;">
+    <li>Complete your <a href="{% url 'profiles:detail' %}">profile</a> with academic and career details.</li>
+    <li>Add your <a href="{% url 'jobs:skill_list' %}">skills</a> or upload a <a href="{% url 'profiles:resume_upload' %}">resume</a> for auto-detection.</li>
+    <li>Run the <a href="{% url 'analyzer:skill_analysis' %}">Skill Analysis</a> to see your readiness score and gaps.</li>
+    <li>Generate your personalised <a href="{% url 'analyzer:career_roadmap' %}">Career Roadmap</a>.</li>
+    <li>Explore <a href="{% url 'analyzer:project_recommendations' %}">Project Recommendations</a> to close critical gaps.</li>
+  </ol>
+</div>
+
+{% endblock %}

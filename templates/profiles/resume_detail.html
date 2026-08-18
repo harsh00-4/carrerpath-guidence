@@ -1,0 +1,193 @@
+{% extends 'base_stitch.html' %}
+{% load static %}
+
+{% block title %}My Resume | CareerPath{% endblock %}
+{% block breadcrumb %}My Resume{% endblock %}
+{% block nav_resume %}active{% endblock %}
+
+{% block content %}
+
+<div class="cp-page-header">
+  <p class="cp-page-header__eyebrow">Resume Management</p>
+  <h1>My Resume</h1>
+  <p>Upload and manage your resume for career analysis and skill detection.</p>
+  <div class="cp-page-header__actions">
+    {% if resume %}
+    <a href="{% url 'profiles:resume_upload' %}" class="cp-btn cp-btn--secondary">🔄 Replace Resume</a>
+    {% else %}
+    <a href="{% url 'profiles:resume_upload' %}" class="cp-btn cp-btn--primary">⬆️ Upload Resume</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if resume %}
+
+<!-- ── RESUME INFO CARD ────────────────────────────────────── -->
+<div class="cp-card u-mb-24">
+  <div class="cp-section-head">
+    <h2 class="cp-section-head__title">📄 File Information</h2>
+    <span class="cp-badge {% if resume.processing_status == 'processed' %}cp-badge--green{% elif resume.processing_status == 'failed' %}cp-badge--red{% elif resume.processing_status == 'processing' %}cp-badge--blue{% else %}cp-badge--gray{% endif %}">
+      {{ resume.get_processing_status_display }}
+    </span>
+  </div>
+
+  <div class="cp-profile-dl">
+    <div class="cp-profile-dl__row">
+      <span class="cp-profile-dl__label">File Name</span>
+      <span class="cp-profile-dl__value">{{ resume.original_filename }}</span>
+    </div>
+    <div class="cp-profile-dl__row">
+      <span class="cp-profile-dl__label">File Size</span>
+      <span class="cp-profile-dl__value">{{ resume.file.size|filesizeformat }}</span>
+    </div>
+    <div class="cp-profile-dl__row">
+      <span class="cp-profile-dl__label">Uploaded At</span>
+      <span class="cp-profile-dl__value">{{ resume.uploaded_at|date:'d M Y, H:i' }}</span>
+    </div>
+  </div>
+
+  <div style="margin-top:18px;">
+    {% if resume.processing_status == 'pending' %}
+    <div class="cp-alert cp-alert--warning" style="margin-bottom:14px;">
+      <span>⏳</span>
+      <span>Your resume has been uploaded and is waiting for analysis.</span>
+    </div>
+    <form method="post" action="{% url 'profiles:resume_analyze' %}" style="margin:0;">
+      {% csrf_token %}
+      <button type="submit" class="cp-btn cp-btn--primary">🔍 Analyse Resume</button>
+    </form>
+
+    {% elif resume.processing_status == 'processing' %}
+    <div class="cp-alert cp-alert--info">
+      <span>⚙️</span>
+      <span>We are extracting information from your resume…</span>
+    </div>
+
+    {% elif resume.processing_status == 'processed' %}
+    <div class="cp-alert cp-alert--success" style="margin-bottom:14px;">
+      <span>✅</span>
+      <span>Resume text successfully extracted and analysed.</span>
+    </div>
+    <form method="post" action="{% url 'profiles:resume_analyze' %}" style="display:inline-block;margin:0;">
+      {% csrf_token %}
+      <button type="submit" class="cp-btn cp-btn--secondary cp-btn--sm">🔁 Re-analyse</button>
+    </form>
+
+    {% elif resume.processing_status == 'failed' %}
+    <div class="cp-alert cp-alert--danger" style="margin-bottom:14px;">
+      <span>❌</span>
+      <span>We couldn't extract readable information from this resume.</span>
+    </div>
+    <form method="post" action="{% url 'profiles:resume_analyze' %}" style="margin:0;">
+      {% csrf_token %}
+      <button type="submit" class="cp-btn cp-btn--primary">🔄 Retry Analysis</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="u-gap-row" style="margin-top:20px;">
+    <a href="{{ resume.file.url }}" target="_blank" class="cp-btn cp-btn--secondary cp-btn--sm">🔗 View File</a>
+    <a href="{% url 'profiles:resume_delete' resume.pk %}" class="cp-btn cp-btn--danger cp-btn--sm">🗑 Delete</a>
+  </div>
+</div>
+
+{% if resume.processing_status == 'processed' %}
+
+<!-- ── EXTRACTED TEXT PREVIEW ─────────────────────────────── -->
+<div class="cp-card u-mb-24">
+  <div class="cp-section-head">
+    <h2 class="cp-section-head__title">📝 Extracted Text Preview</h2>
+  </div>
+  <div style="background:var(--cp-bg);border:1px solid var(--cp-border);border-radius:var(--r-md);padding:16px;font-family:monospace;font-size:.83rem;max-height:200px;overflow-y:auto;white-space:pre-wrap;color:var(--cp-text-muted);">{{ text_preview }}</div>
+  <p class="u-text-sm u-text-muted" style="margin-top:8px;">First 1000 characters of extracted resume content.</p>
+</div>
+
+<!-- ── DETECTED SKILLS ─────────────────────────────────────── -->
+<div class="cp-card u-mb-24">
+  <div class="cp-section-head">
+    <h2 class="cp-section-head__title">🔍 Skills Detected from Your Resume</h2>
+  </div>
+  <p class="u-text-sm u-text-muted u-mb-16">Review the detected skills before adding them to your profile.</p>
+
+  {% if detected_skills %}
+  <h3 style="font-size:.88rem;font-weight:700;color:var(--cp-text-muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:.05em;">Pending Review</h3>
+  <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">
+    {% for detection in detected_skills %}
+    <div class="cp-card cp-card--flat" style="padding:14px;">
+      <div class="u-flex-sb">
+        <div>
+          <strong>{{ detection.skill.name }}</strong>
+          <span class="cp-badge cp-badge--gray" style="margin-left:8px;">{{ detection.confidence }} confidence</span>
+        </div>
+        <div class="u-gap-row">
+          <form method="post" action="{% url 'profiles:resume_detection_confirm' detection.pk %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="cp-btn cp-btn--green cp-btn--sm">Confirm</button>
+          </form>
+          <form method="post" action="{% url 'profiles:resume_detection_reject' detection.pk %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="cp-btn cp-btn--danger cp-btn--sm">Reject</button>
+          </form>
+        </div>
+      </div>
+      {% if detection.evidence %}
+      <p class="u-text-sm u-italic u-text-muted" style="margin-top:8px;border-left:3px solid var(--cp-brand);padding-left:10px;">"{{ detection.evidence }}"</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="u-text-sm u-text-muted u-mb-16">No pending skill detections needing review.</p>
+  {% endif %}
+
+  {% if confirmed_skills %}
+  <h3 style="font-size:.88rem;font-weight:700;color:var(--cp-green);margin-bottom:12px;text-transform:uppercase;letter-spacing:.05em;">Confirmed Skills</h3>
+  <div class="cp-skill-tags u-mb-24">
+    {% for detection in confirmed_skills %}
+    <span class="cp-skill-tag" style="background:var(--cp-green-light);color:#065f46;border-color:#6ee7b7;display:inline-flex;align-items:center;gap:8px;">
+      {{ detection.skill.name }}
+      <form method="post" action="{% url 'profiles:resume_detection_reject' detection.pk %}" style="margin:0;display:inline;">
+        {% csrf_token %}
+        <button type="submit" style="background:transparent;border:none;color:#991b1b;cursor:pointer;font-size:.8rem;padding:0;line-height:1;">✕</button>
+      </form>
+    </span>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if rejected_skills %}
+  <h3 style="font-size:.88rem;font-weight:700;color:var(--cp-red);margin-bottom:12px;text-transform:uppercase;letter-spacing:.05em;">Rejected Detections</h3>
+  <div class="cp-skill-tags">
+    {% for detection in rejected_skills %}
+    <span class="cp-skill-tag" style="background:var(--cp-red-light);color:#991b1b;border-color:#fca5a5;display:inline-flex;align-items:center;gap:8px;">
+      {{ detection.skill.name }}
+      <form method="post" action="{% url 'profiles:resume_detection_confirm' detection.pk %}" style="margin:0;display:inline;">
+        {% csrf_token %}
+        <button type="submit" style="background:transparent;border:none;color:var(--cp-green);cursor:pointer;font-size:.8rem;padding:0;line-height:1;">Add</button>
+      </form>
+    </span>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+
+{% endif %}{# /if processed #}
+
+{% else %}
+
+<!-- No resume uploaded -->
+<div class="cp-card" style="text-align:center;padding:48px 24px;">
+  <div class="cp-empty">
+    <div class="cp-empty__icon">📄</div>
+    <div class="cp-empty__title">No Resume Uploaded Yet</div>
+    <p class="cp-empty__desc">Upload a PDF or DOCX file to begin. We'll automatically detect and extract your skills.</p>
+    <a href="{% url 'profiles:resume_upload' %}" class="cp-btn cp-btn--primary">⬆️ Upload Resume</a>
+  </div>
+</div>
+
+{% endif %}
+
+<p style="margin-top:24px;"><a href="{% url 'profiles:detail' %}" class="u-text-sm">← Back to Profile</a></p>
+
+{% endblock %}

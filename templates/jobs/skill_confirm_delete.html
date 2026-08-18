@@ -1,0 +1,29 @@
+{% extends 'base_stitch.html' %}
+{% load static %}
+
+{% block title %}Remove Skill | CareerPath{% endblock %}
+{% block breadcrumb %}Remove Skill{% endblock %}
+{% block nav_skills %}active{% endblock %}
+
+{% block content %}
+
+<div class="cp-page-header">
+  <p class="cp-page-header__eyebrow">Skill Management</p>
+  <h1>Remove Skill</h1>
+</div>
+
+<div class="cp-card" style="max-width:480px;">
+  <div class="cp-alert cp-alert--danger" style="margin-bottom:20px;">
+    <span>⚠️</span>
+    <span>Are you sure you want to remove <strong>{{ entry.skill.name }}</strong> from your profile? This action cannot be undone.</span>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="u-gap-row">
+      <a href="{% url 'jobs:skill_list' %}" class="cp-btn cp-btn--secondary">Cancel</a>
+      <button type="submit" class="cp-btn cp-btn--danger">🗑 Remove Skill</button>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

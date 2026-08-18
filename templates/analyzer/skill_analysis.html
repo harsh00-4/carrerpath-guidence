@@ -1,0 +1,310 @@
+{% extends 'base_stitch.html' %}
+{% load static %}
+
+{% block title %}Career Skill Analysis | CareerPath{% endblock %}
+{% block breadcrumb %}Skill Analysis{% endblock %}
+{% block nav_analysis %}active{% endblock %}
+
+{% block content %}
+
+<div class="cp-page-header">
+  <p class="cp-page-header__eyebrow">Skill Readiness Engine</p>
+  <h1>Career Skill Analysis</h1>
+  <p>Compare your confirmed skills with target career role requirements.</p>
+</div>
+
+<!-- ── ROLE SELECTION ──────────────────────────────────────── -->
+<div class="cp-card u-mb-24">
+  <div class="cp-section-head">
+    <h2 class="cp-section-head__title">🎯 Target Career Goal</h2>
+  </div>
+  <form method="post" action="{% url 'analyzer:select_target_role' %}" class="u-gap-row" style="flex-wrap:wrap;">
+    {% csrf_token %}
+    <div style="flex:1;min-width:240px;">
+      <div class="cp-field">
+        <select name="target_role" id="target_role">
+          <option value="">— Choose a Target Role —</option>
+          {% for role in roles %}
+          <option value="{{ role.id }}" {% if target_role and target_role.id == role.id %}selected{% endif %}>{{ role.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <button type="submit" class="cp-btn cp-btn--primary">Update Role</button>
+  </form>
+</div>
+
+{% if not target_role %}
+<!-- No role selected -->
+<div class="cp-card" style="text-align:center;padding:40px 24px;">
+  <div class="cp-empty">
+    <div class="cp-empty__icon">🎯</div>
+    <div class="cp-empty__title">No Target Role Selected</div>
+    <p class="cp-empty__desc">Select your target career role above to analyze your skill readiness and identify your gaps.</p>
+  </div>
+</div>
+
+{% else %}
+
+<!-- ── ACTIVE ROLE BANNER ──────────────────────────────────── -->
+<div class="cp-card u-mb-24">
+  <div class="u-flex-sb">
+    <div>
+      <p class="u-text-sm u-text-muted u-bold" style="text-transform:uppercase;letter-spacing:.05em;">Current Target</p>
+      <h2 style="font-size:1.3rem;font-weight:800;margin-top:4px;">{{ target_role.name }}</h2>
+    </div>
+    <div class="u-gap-row">
+      <form method="post" action="{% url 'analyzer:run_skill_analysis' %}" style="margin:0">
+        {% csrf_token %}
+        <button type="submit" class="cp-btn cp-btn--primary">
+          {% if analysis %}🔁 Recalculate Analysis{% else %}▶️ Run Skill Analysis{% endif %}
+        </button>
+      </form>
+      {% if analysis %}
+      <a href="{% url 'analyzer:career_roadmap' %}" class="cp-btn cp-btn--secondary">🗺️ View Roadmap</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if not analysis %}
+<div class="cp-alert cp-alert--warning">
+  <span style="font-size:1.2rem;">⚠️</span>
+  <div>
+    <strong>Ready for Analysis</strong><br>
+    <span class="u-text-sm">Run your skill analysis to compare your confirmed skills with the requirements of this role.</span>
+  </div>
+</div>
+
+{% else %}
+
+<!-- ── SCORES ROW ─────────────────────────────────────────── -->
+<div class="cp-stat-grid u-mb-24">
+  <div class="cp-stat">
+    <div class="cp-stat__icon" style="background:var(--cp-brand-light);color:var(--cp-brand);">📊</div>
+    <div class="cp-stat__value">{{ analysis.skill_match_score }}%</div>
+    <div class="cp-stat__label">Skill Match Score</div>
+  </div>
+  <div class="cp-stat">
+    <div class="cp-stat__icon" style="background:var(--cp-green-light);color:var(--cp-green);">🏆</div>
+    <div class="cp-stat__value">{{ readiness.career_readiness }}%</div>
+    <div class="cp-stat__label">Career Readiness</div>
+  </div>
+  <div class="cp-stat">
+    <div class="cp-stat__icon" style="background:var(--cp-amber-light);color:var(--cp-amber);">⭐</div>
+    <div class="cp-stat__value">{{ matched_points }}/{{ total_points }}</div>
+    <div class="cp-stat__label">Matched Points</div>
+  </div>
+  <div class="cp-stat">
+    <div class="cp-stat__icon" style="background:#fef3f2;color:var(--cp-red);">🎯</div>
+    <div class="cp-stat__value">{{ missing_skills|length }}</div>
+    <div class="cp-stat__label">Missing Skills</div>
+  </div>
+</div>
+
+<!-- ── SKILL MATCH SCORE CARD ─────────────────────────────── -->
+<div class="cp-card u-mb-24">
+  <div class="cp-section-head">
+    <h2 class="cp-section-head__title">📊 Weighted Skill Match Score</h2>
+    <strong style="font-size:1.5rem;color:var(--cp-brand);">{{ analysis.skill_match_score }}%</strong>
+  </div>
+  <div class="cp-progress">
+    <div class="cp-progress__track">
+      <div class="cp-progress__fill" style="width:{{ analysis.skill_match_score }}%"></div>
+    </div>
+  </div>
+  <div class="cp-alert cp-alert--info" style="margin-top:16px;">
+    <span>ℹ️</span>
+    <div class="u-text-sm">
+      <strong>How this score is calculated:</strong><br>
+      Total Required Points: <strong>{{ total_points }}</strong> (High=3pts, Medium=2pts, Low=1pt) ·
+      Your Matched Points: <strong>{{ matched_points }}</strong> ·
+      Formula: <code>({{ matched_points }} / {{ total_points }}) × 100 = {{ analysis.skill_match_score }}%</code>
+    </div>
+  </div>
+</div>
+
+<!-- ── CAREER READINESS CARD ───────────────────────────────── -->
+<div class="cp-card u-mb-24">
+  <div class="cp-section-head">
+    <h2 class="cp-section-head__title">🏆 Platform Career Readiness</h2>
+    <div class="u-gap-row">
+      <strong style="font-size:1.5rem;color:var(--cp-green);">{{ readiness.career_readiness }}%</strong>
+      <span class="cp-badge cp-badge--green">{{ readiness_band }}</span>
+    </div>
+  </div>
+  <div class="cp-progress u-mb-16">
+    <div class="cp-progress__track">
+      <div class="cp-progress__fill cp-progress__fill--green" style="width:{{ readiness.career_readiness }}%"></div>
+    </div>
+  </div>
+  <div class="u-grid-2">
+    {% with items=readiness.skill_match|stringformat:"s" %}
+    <div class="cp-card cp-card--flat">
+      <div class="u-text-sm u-text-muted u-mb-0">Skill Match</div>
+      <strong>{{ readiness.skill_match }}%</strong>
+      <div class="u-text-sm u-text-muted">Weight: 40% · +{{ readiness.skill_match_contribution }}</div>
+    </div>
+    {% endwith %}
+    <div class="cp-card cp-card--flat">
+      <div class="u-text-sm u-text-muted">Project Strength</div>
+      <strong>{{ readiness.project_strength }}%</strong>
+      <div class="u-text-sm u-text-muted">Weight: 20% · +{{ readiness.project_strength_contribution }}</div>
+    </div>
+    <div class="cp-card cp-card--flat">
+      <div class="u-text-sm u-text-muted">Resume Completeness</div>
+      <strong>{{ readiness.resume_completeness }}%</strong>
+      <div class="u-text-sm u-text-muted">Weight: 15% · +{{ readiness.resume_completeness_contribution }}</div>
+    </div>
+    <div class="cp-card cp-card--flat">
+      <div class="u-text-sm u-text-muted">Experience</div>
+      <strong>{{ readiness.experience }}%</strong>
+      <div class="u-text-sm u-text-muted">Weight: 10% · +{{ readiness.experience_contribution }}</div>
+    </div>
+    <div class="cp-card cp-card--flat">
+      <div class="u-text-sm u-text-muted">Certifications</div>
+      <strong>{{ readiness.certification }}%</strong>
+      <div class="u-text-sm u-text-muted">Weight: 5% · +{{ readiness.certification_contribution }}</div>
+    </div>
+    <div class="cp-card cp-card--flat">
+      <div class="u-text-sm u-text-muted">Roadmap Progress</div>
+      <strong>{{ readiness.roadmap_progress }}%</strong>
+      <div class="u-text-sm u-text-muted">Weight: 10% · +{{ readiness.roadmap_progress_contribution }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOP PRIORITIES ─────────────────────────────────────── -->
+<div class="cp-card u-mb-24">
+  <div class="cp-section-head">
+    <h2 class="cp-section-head__title">🚨 Top Priorities to Address</h2>
+  </div>
+  <p class="u-text-sm u-text-muted u-mb-16">Prioritized by importance weight and size of your skill gap.</p>
+
+  {% if gaps_sorted %}
+  {% for gap in gaps_sorted %}
+  {% if gap.status != 'strong' %}
+  <div class="cp-card cp-card--flat u-mb-16" style="border-color:{% if gap.priority == 'critical' %}#fca5a5{% elif gap.priority == 'high' %}#fdba74{% else %}var(--cp-border){% endif %};background:{% if gap.priority == 'critical' %}#fff1f2{% elif gap.priority == 'high' %}#fff7ed{% else %}var(--cp-bg){% endif %}">
+    <div class="u-flex-sb">
+      <div>
+        <strong style="font-size:1rem;">{{ gap.skill.name }}</strong>
+        <span class="cp-badge {% if gap.priority == 'critical' %}cp-badge--red{% elif gap.priority == 'high' %}cp-badge--amber{% elif gap.priority == 'medium' %}cp-badge--amber{% else %}cp-badge--gray{% endif %}" style="margin-left:8px;">{{ gap.get_priority_display }}</span>
+      </div>
+      <span class="u-text-sm u-text-muted">Gap: <strong>{{ gap.gap_size }}</strong></span>
+    </div>
+    <p class="u-text-sm u-italic u-text-muted" style="margin-top:8px;">"{{ gap.recommended_action }}"</p>
+  </div>
+  {% endif %}
+  {% endfor %}
+  {% else %}
+  <div class="cp-alert cp-alert--success">
+    <span>✅</span>
+    <span>Excellent! You have met all configured skill requirements for this role.</span>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ── MATCHED SKILLS ─────────────────────────────────────── -->
+<div class="cp-card u-mb-24">
+  <div class="cp-section-head">
+    <h2 class="cp-section-head__title" style="color:var(--cp-green);">✅ Matched Requirements</h2>
+  </div>
+  {% if matched_skills %}
+  <div class="cp-table-wrap">
+    <table class="cp-table">
+      <thead>
+        <tr>
+          <th>Skill</th><th>Your Level</th><th>Required Level</th><th>Importance</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for gap in matched_skills %}
+        <tr>
+          <td><strong>{{ gap.skill.name }}</strong></td>
+          <td style="color:var(--cp-green)">{{ gap.get_current_level_display }}</td>
+          <td>{{ gap.get_required_level_display }}</td>
+          <td>{{ gap.get_importance_display }}</td>
+          <td><span class="cp-badge cp-badge--green">STRONG</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="u-text-sm u-text-muted">No requirements fully matched yet.</p>
+  {% endif %}
+</div>
+
+<!-- ── NEEDS IMPROVEMENT ─────────────────────────────────── -->
+<div class="cp-card u-mb-24">
+  <div class="cp-section-head">
+    <h2 class="cp-section-head__title" style="color:var(--cp-amber);">⬆️ Needs Improvement (Level Gap)</h2>
+  </div>
+  {% if weak_skills %}
+  <div class="cp-table-wrap">
+    <table class="cp-table">
+      <thead>
+        <tr>
+          <th>Skill</th><th>Your Level</th><th>Required Level</th><th>Gap</th><th>Importance</th><th>Explanation</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for gap in weak_skills %}
+        <tr>
+          <td><strong>{{ gap.skill.name }}</strong></td>
+          <td style="color:var(--cp-amber)">{{ gap.get_current_level_display }}</td>
+          <td>{{ gap.get_required_level_display }}</td>
+          <td><strong>{{ gap.gap_size }}</strong></td>
+          <td>{{ gap.get_importance_display }}</td>
+          <td class="u-text-sm u-italic u-text-muted">"{{ gap.reason }}"</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="u-text-sm u-text-muted">No partial level gaps detected.</p>
+  {% endif %}
+</div>
+
+<!-- ── MISSING SKILLS ─────────────────────────────────────── -->
+<div class="cp-card u-mb-24">
+  <div class="cp-section-head">
+    <h2 class="cp-section-head__title" style="color:var(--cp-red);">❌ Missing Skills</h2>
+  </div>
+  {% if missing_skills %}
+  <div class="cp-table-wrap">
+    <table class="cp-table">
+      <thead>
+        <tr>
+          <th>Skill</th><th>Required Level</th><th>Importance</th><th>Priority</th><th>Why It Matters</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for gap in missing_skills %}
+        <tr>
+          <td><strong>{{ gap.skill.name }}</strong></td>
+          <td>{{ gap.get_required_level_display }}</td>
+          <td>{{ gap.get_importance_display }}</td>
+          <td>
+            <span class="cp-badge {% if gap.priority == 'critical' %}cp-badge--red{% elif gap.priority == 'high' %}cp-badge--amber{% else %}cp-badge--gray{% endif %}">
+              {{ gap.get_priority_display }}
+            </span>
+          </td>
+          <td class="u-text-sm u-italic u-text-muted">"{{ gap.reason }}"</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="u-text-sm u-text-muted">No skills are completely missing.</p>
+  {% endif %}
+</div>
+
+{% endif %}{# /if not analysis #}
+{% endif %}{# /if not target_role #}
+
+<p style="margin-top:8px;"><a href="{% url 'profiles:detail' %}" class="u-text-sm">← Back to Profile</a></p>
+
+{% endblock %}

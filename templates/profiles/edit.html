@@ -1,0 +1,35 @@
+{% extends 'base_stitch.html' %}
+{% load static %}
+
+{% block title %}Edit Profile | CareerPath{% endblock %}
+{% block breadcrumb %}Edit Profile{% endblock %}
+{% block nav_profile %}active{% endblock %}
+
+{% block content %}
+
+<div class="cp-page-header">
+  <p class="cp-page-header__eyebrow">My Profile</p>
+  <h1>Edit Profile</h1>
+  <p>Update the details used for your career analysis.</p>
+</div>
+
+<div class="cp-card" style="max-width:800px;">
+  <form method="post" class="cp-form cp-form--grid" novalidate>
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="cp-field">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% for error in field.errors %}
+      <p class="cp-field__error">{{ error }}</p>
+      {% endfor %}
+    </div>
+    {% endfor %}
+    <div class="cp-form__actions">
+      <a href="{% url 'profiles:detail' %}" class="cp-btn cp-btn--secondary">Cancel</a>
+      <button type="submit" class="cp-btn cp-btn--primary">💾 Save Changes</button>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

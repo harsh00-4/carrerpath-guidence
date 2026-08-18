@@ -1,0 +1,41 @@
+{% extends 'base_stitch.html' %}
+{% load static %}
+
+{% block title %}Upload Resume | CareerPath{% endblock %}
+{% block breadcrumb %}Upload Resume{% endblock %}
+{% block nav_resume %}active{% endblock %}
+
+{% block content %}
+
+<div class="cp-page-header">
+  <p class="cp-page-header__eyebrow">Resume Management</p>
+  <h1>Upload Resume</h1>
+  <p>Please select a valid PDF or DOCX file (maximum 5 MB).</p>
+</div>
+
+<div class="cp-card" style="max-width:520px;">
+  <form method="post" enctype="multipart/form-data" class="cp-form" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="cp-alert cp-alert--danger">
+      {% for error in form.non_field_errors %}<p style="margin:0;">{{ error }}</p>{% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="cp-field">
+      <label for="{{ form.file.id_for_label }}">Select File</label>
+      {{ form.file }}
+      {% for error in form.file.errors %}
+      <p class="cp-field__error">{{ error }}</p>
+      {% endfor %}
+    </div>
+
+    <div class="u-gap-row">
+      <a href="{% url 'profiles:resume_detail' %}" class="cp-btn cp-btn--secondary">Cancel</a>
+      <button type="submit" class="cp-btn cp-btn--primary">⬆️ Upload Resume</button>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

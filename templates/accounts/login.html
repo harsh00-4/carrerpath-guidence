@@ -1,0 +1,29 @@
+{% extends 'base_auth.html' %}
+
+{% block title %}Sign In | CareerPath{% endblock %}
+
+{% block content %}
+<p class="cp-auth-eyebrow">Career Readiness</p>
+<h1>Welcome back</h1>
+<p class="cp-auth-intro">Sign in to continue to your account.</p>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% for field in form %}
+  <div class="cp-auth-field">
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+    {% for error in field.errors %}
+    <p class="cp-error">{{ error }}</p>
+    {% endfor %}
+  </div>
+  {% endfor %}
+  {% for error in form.non_field_errors %}
+  <p class="cp-error" style="margin-bottom:12px;">{{ error }}</p>
+  {% endfor %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit" class="cp-auth-submit">Sign In →</button>
+</form>
+
+<p class="cp-auth-switch">New here? <a href="{% url 'accounts:register' %}">Create an account</a></p>
+{% endblock %}

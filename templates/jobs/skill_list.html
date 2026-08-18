@@ -1,0 +1,79 @@
+{% extends 'base_stitch.html' %}
+{% load static %}
+
+{% block title %}My Skills | CareerPath{% endblock %}
+{% block breadcrumb %}My Skills{% endblock %}
+{% block nav_skills %}active{% endblock %}
+
+{% block content %}
+
+<div class="cp-page-header">
+  <p class="cp-page-header__eyebrow">Skill Management</p>
+  <h1>My Skills</h1>
+  <p>{{ skills|length }} skill{{ skills|pluralize }} in your profile. Keep them up to date for accurate analysis.</p>
+  <div class="cp-page-header__actions">
+    <a href="{% url 'jobs:skill_add' %}" class="cp-btn cp-btn--primary">+ Add Skill</a>
+    <a href="{% url 'jobs:role_list' %}" class="cp-btn cp-btn--secondary">View Career Roles</a>
+  </div>
+</div>
+
+{% if skills %}
+
+<div class="cp-card">
+  <div class="cp-table-wrap">
+    <table class="cp-table">
+      <thead>
+        <tr>
+          <th>Skill</th>
+          <th>Level</th>
+          <th>Source</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in skills %}
+        <tr>
+          <td>
+            <strong>{{ entry.skill.name }}</strong>
+            {% if entry.skill.category %}
+            <br><span class="u-text-sm u-text-muted">{{ entry.skill.get_category_display }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="cp-badge {% if entry.skill_level == 'advanced' %}cp-badge--green{% elif entry.skill_level == 'intermediate' %}cp-badge--blue{% else %}cp-badge--gray{% endif %}">
+              {{ entry.get_skill_level_display }}
+            </span>
+          </td>
+          <td class="u-text-sm u-text-muted">{{ entry.get_source_display|default:"Manual" }}</td>
+          <td>
+            <div class="u-gap-row">
+              <a href="{% url 'jobs:skill_edit' entry.pk %}" class="cp-btn cp-btn--secondary cp-btn--sm">Edit</a>
+              <a href="{% url 'jobs:skill_delete' entry.pk %}" class="cp-btn cp-btn--danger cp-btn--sm">Remove</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% else %}
+
+<div class="cp-card" style="text-align:center;padding:48px 24px;">
+  <div class="cp-empty">
+    <div class="cp-empty__icon">⭐</div>
+    <div class="cp-empty__title">No Skills Added Yet</div>
+    <p class="cp-empty__desc">Add your skills to begin career readiness analysis. You can also upload a resume to auto-detect skills.</p>
+    <div class="u-gap-row" style="justify-content:center;">
+      <a href="{% url 'jobs:skill_add' %}" class="cp-btn cp-btn--primary">+ Add Skill</a>
+      <a href="{% url 'profiles:resume_upload' %}" class="cp-btn cp-btn--secondary">Upload Resume</a>
+    </div>
+  </div>
+</div>
+
+{% endif %}
+
+<p style="margin-top:24px;"><a href="{% url 'profiles:detail' %}" class="u-text-sm">← Back to Profile</a></p>
+
+{% endblock %}

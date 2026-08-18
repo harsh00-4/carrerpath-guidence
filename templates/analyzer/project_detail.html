@@ -1,0 +1,72 @@
+{% extends 'base_stitch.html' %}
+{% load static %}
+
+{% block title %}{{ project.title }} | CareerPath{% endblock %}
+{% block breadcrumb %}Project Detail{% endblock %}
+{% block nav_projects %}active{% endblock %}
+
+{% block content %}
+
+<div class="cp-page-header">
+  <p class="cp-page-header__eyebrow">Project Detail</p>
+  <h1>{{ project.title }}</h1>
+  <p>A tailored project to help you close skill gaps for your target role.</p>
+</div>
+
+<!-- Meta badges row -->
+<div class="u-gap-row u-mb-24">
+  <span class="cp-badge {% if project.difficulty == 'beginner' %}cp-badge--green{% elif project.difficulty == 'intermediate' %}cp-badge--blue{% else %}cp-badge--amber{% endif %}">
+    {{ project.get_difficulty_display }}
+  </span>
+  <span class="cp-badge cp-badge--gray">⏱ {{ project.estimated_duration_weeks }} weeks</span>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr;gap:20px;">
+
+  <!-- Overview -->
+  <div class="cp-card">
+    <div class="cp-section-head"><h2 class="cp-section-head__title">📋 Overview</h2></div>
+    <p>{{ project.short_description }}</p>
+  </div>
+
+  <!-- Problem Statement -->
+  <div class="cp-card">
+    <div class="cp-section-head"><h2 class="cp-section-head__title">🎯 Problem Statement</h2></div>
+    <p>{{ project.problem_statement }}</p>
+  </div>
+
+  <!-- Detailed Description -->
+  <div class="cp-card">
+    <div class="cp-section-head"><h2 class="cp-section-head__title">📖 Detailed Description</h2></div>
+    <p>{{ project.detailed_description }}</p>
+  </div>
+
+  <!-- Tech Stack -->
+  <div class="cp-card">
+    <div class="cp-section-head"><h2 class="cp-section-head__title">🛠 Technology Stack</h2></div>
+    <p>{{ project.technology_stack }}</p>
+  </div>
+
+  <!-- Expected Outcome -->
+  <div class="cp-card">
+    <div class="cp-section-head"><h2 class="cp-section-head__title">✅ Expected Outcome</h2></div>
+    <p>{{ project.expected_outcome }}</p>
+  </div>
+
+  <!-- Key Skills -->
+  <div class="cp-card">
+    <div class="cp-section-head"><h2 class="cp-section-head__title">⭐ Key Skills Addressed</h2></div>
+    <div class="cp-skill-tags">
+      {% for skill in project.skills.all %}
+      <span class="cp-skill-tag">{{ skill.name }}</span>
+      {% empty %}
+      <em class="u-text-muted">No specific skills linked.</em>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+
+<p style="margin-top:24px;"><a href="{% url 'analyzer:project_recommendations' %}" class="u-text-sm">← Back to Recommendations</a></p>
+
+{% endblock %}

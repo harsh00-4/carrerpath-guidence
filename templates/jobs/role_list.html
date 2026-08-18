@@ -1,0 +1,33 @@
+{% extends 'base_stitch.html' %}
+{% load static %}
+
+{% block title %}Career Roles | CareerPath{% endblock %}
+{% block breadcrumb %}Career Roles{% endblock %}
+{% block nav_analysis %}active{% endblock %}
+
+{% block content %}
+
+<div class="cp-page-header">
+  <p class="cp-page-header__eyebrow">Career Roles</p>
+  <h1>Available Career Roles</h1>
+  <p>Browse all configurable career role profiles available on the platform.</p>
+</div>
+
+<div class="cp-card">
+  {% for role in roles %}
+  <div class="cp-card cp-card--flat u-mb-16" style="border-color:var(--cp-border);">
+    <strong style="font-size:1rem;">{{ role.name }}</strong>
+    <p class="u-text-sm u-text-muted" style="margin-top:4px;">{{ role.description|default:"Configurable curated role profile." }}</p>
+  </div>
+  {% empty %}
+  <div class="cp-empty">
+    <div class="cp-empty__icon">🎯</div>
+    <div class="cp-empty__title">No Roles Available</div>
+    <p class="cp-empty__desc">No active roles are configured yet. Check back later.</p>
+  </div>
+  {% endfor %}
+</div>
+
+<p style="margin-top:24px;"><a href="{% url 'jobs:skill_list' %}" class="u-text-sm">← Back to Skills</a></p>
+
+{% endblock %}

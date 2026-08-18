@@ -1,0 +1,33 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sign in to CareerPath — AI-powered career development platform.">
+  <title>{% block title %}CareerPath{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'stitch/css/main.css' %}">
+</head>
+<body>
+<div class="cp-auth-shell">
+  <div class="cp-auth-box">
+    <div class="cp-auth-logo">
+      <div class="cp-auth-logo__icon">🎯</div>
+      <div class="cp-auth-logo__text">CareerPath</div>
+    </div>
+
+    {% if messages %}
+    <div style="margin-bottom:20px;">
+      {% for message in messages %}
+      <div class="cp-message {{ message.tags }}" style="border-radius:var(--r-md);padding:10px 14px;font-size:.85rem;">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </div>
+</div>
+</body>
+</html>
